@@ -1,0 +1,403 @@
+openapi: 3.0.3
+info:
+  title: Notion Clone API
+  version: 1.0.0
+  description: REST API untuk aplikasi Notion Clone (Go + PostgreSQL)
+
+servers:
+  - url: http://localhost:8080/api/v1
+    description: Local development server
+
+tags:
+  - name: Auth
+  - name: Workspaces
+  - name: Pages
+  - name: Sharing
+
+paths:
+  /auth/register:
+    post:
+      tags: [Auth]
+      summary: Register user baru
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/RegisterRequest"
+      responses:
+        "201":
+          description: Berhasil register
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AuthResponse"
+
+  /auth/login:
+    post:
+      tags: [Auth]
+      summary: Login user
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/LoginRequest"
+      responses:
+        "200":
+          description: Login sukses
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AuthResponse"
+
+  /auth/me:
+    get:
+      tags: [Auth]
+      summary: Ambil profil user saat ini
+      security:
+        - bearerAuth: []
+      responses:
+        "200":
+          description: Profil user
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/User"
+
+  /workspaces:
+    get:
+      tags: [Workspaces]
+      summary: Ambil semua workspace milik user
+      security:
+        - bearerAuth: []
+      responses:
+        "200":
+          description: List workspace
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Workspace"
+
+    post:
+      tags: [Workspaces]
+      summary: Buat workspace baru
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/WorkspaceCreate"
+      responses:
+        "201":
+          description: Workspace dibuat
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Workspace"
+
+  /workspaces/{id}:
+    get:
+      tags: [Workspaces]
+      summary: Detail workspace
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      security:
+        - bearerAuth: []
+      responses:
+        "200":
+          description: Detail workspace
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/WorkspaceDetail"
+
+  /workspaces/{id}/members:
+    post:
+      tags: [Workspaces]
+      summary: Tambah anggota ke workspace
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/WorkspaceMemberAdd"
+      responses:
+        "201":
+          description: Member ditambahkan
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/WorkspaceMember"
+
+  /workspaces/{workspace_id}/pages:
+    get:
+      tags: [Pages]
+      summary: Ambil semua halaman di workspace
+      parameters:
+        - name: workspace_id
+          in: path
+          required: true
+          schema:
+            type: string
+      security:
+        - bearerAuth: []
+      responses:
+        "200":
+          description: Daftar halaman
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/PageSummary"
+
+    post:
+      tags: [Pages]
+      summary: Buat halaman baru
+      parameters:
+        - name: workspace_id
+          in: path
+          required: true
+          schema:
+            type: string
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/PageCreate"
+      responses:
+        "201":
+          description: Halaman dibuat
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Page"
+
+  /pages/{id}:
+    get:
+      tags: [Pages]
+      summary: Detail halaman
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      security:
+        - bearerAuth: []
+      responses:
+        "200":
+          description: Detail halaman
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Page"
+
+    put:
+      tags: [Pages]
+      summary: Update halaman
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/PageUpdate"
+      responses:
+        "200":
+          description: Halaman diperbarui
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Page"
+
+    delete:
+      tags: [Pages]
+      summary: Hapus halaman
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      security:
+        - bearerAuth: []
+      responses:
+        "204":
+          description: Halaman dihapus
+
+  /pages/{id}/share:
+    post:
+      tags: [Sharing]
+      summary: Tambah kolaborator ke halaman
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/PageShare"
+      responses:
+        "201":
+          description: Kolaborator ditambahkan
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PageCollaborator"
+
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+
+  schemas:
+    RegisterRequest:
+      type: object
+      properties:
+        email: { type: string, example: "user@example.com" }
+        password: { type: string, example: "123456" }
+        name: { type: string, example: "John Doe" }
+
+    LoginRequest:
+      type: object
+      properties:
+        email: { type: string }
+        password: { type: string }
+
+    AuthResponse:
+      type: object
+      properties:
+        token: { type: string }
+        user:
+          $ref: "#/components/schemas/User"
+
+    User:
+      type: object
+      properties:
+        id: { type: string }
+        email: { type: string }
+        name: { type: string }
+        avatar_url: { type: string, nullable: true }
+
+    Workspace:
+      type: object
+      properties:
+        id: { type: string }
+        name: { type: string }
+        owner_id: { type: string }
+
+    WorkspaceCreate:
+      type: object
+      properties:
+        name: { type: string }
+
+    WorkspaceMember:
+      type: object
+      properties:
+        id: { type: string }
+        user_id: { type: string }
+        workspace_id: { type: string }
+        role: { type: string }
+
+    WorkspaceMemberAdd:
+      type: object
+      properties:
+        user_id: { type: string }
+        role: { type: string, enum: [owner, editor, viewer] }
+
+    WorkspaceDetail:
+      allOf:
+        - $ref: "#/components/schemas/Workspace"
+        - type: object
+          properties:
+            members:
+              type: array
+              items:
+                $ref: "#/components/schemas/WorkspaceMember"
+            pages:
+              type: array
+              items:
+                $ref: "#/components/schemas/PageSummary"
+
+    PageSummary:
+      type: object
+      properties:
+        id: { type: string }
+        title: { type: string }
+        parent_id: { type: string, nullable: true }
+
+    PageCreate:
+      type: object
+      properties:
+        title: { type: string }
+        parent_id: { type: string, nullable: true }
+        content: { type: object }
+
+    PageUpdate:
+      type: object
+      properties:
+        title: { type: string }
+        content: { type: object }
+
+    Page:
+      type: object
+      properties:
+        id: { type: string }
+        title: { type: string }
+        workspace_id: { type: string }
+        parent_id: { type: string, nullable: true }
+        content: { type: object }
+        created_by: { type: string }
+        updated_by: { type: string }
+        created_at: { type: string, format: date-time }
+        updated_at: { type: string, format: date-time }
+
+    PageShare:
+      type: object
+      properties:
+        user_id: { type: string }
+        role: { type: string, enum: [owner, editor, viewer] }
+
+    PageCollaborator:
+      type: object
+      properties:
+        id: { type: string }
+        page_id: { type: string }
+        user_id: { type: string }
+        role: { type: string }
