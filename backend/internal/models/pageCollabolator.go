@@ -15,13 +15,13 @@ const (
 )
 
 type PageCollaborator struct {
-    ID        uuid.UUID            `gorm:"type:uuid;default:uuid_generate_v4();primaryKey"`
-    PageID    uuid.UUID            `gorm:"type:uuid;not null"`
-    UserID    uuid.UUID            `gorm:"type:uuid;not null"`
-    Role      PageCollaboratorRole `gorm:"type:varchar(20);default:'viewer'"`
-    CreatedAt time.Time
+    ID        uuid.UUID            `gorm:"type:uuid;default:uuid_generate_v4();primaryKey" json:"id"`
+    PageID    uuid.UUID            `gorm:"type:uuid;not null" json:"pageId"`
+    UserID    uuid.UUID            `gorm:"type:uuid;not null" json:"userId"`
+    Role      PageCollaboratorRole `gorm:"type:varchar(20);default:'viewer'" json:"role"`
+    CreatedAt time.Time            `json:"createdAt"`
 
     // Relations
-    Page Page `gorm:"foreignKey:PageID"`
-    User User `gorm:"foreignKey:UserID"`
+    Page Page `gorm:"foreignKey:PageID" json:"page,omitempty"`
+    User User `gorm:"foreignKey:UserID" json:"user,omitempty"`
 }

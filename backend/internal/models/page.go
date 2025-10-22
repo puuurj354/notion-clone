@@ -8,20 +8,20 @@ import (
 )
 
 type Page struct {
-    ID          uuid.UUID      `gorm:"type:uuid;default:uuid_generate_v4();primaryKey"`
-    WorkspaceID uuid.UUID      `gorm:"type:uuid;not null"`
-    ParentID    *uuid.UUID     `gorm:"type:uuid"`
-    Title       string         `gorm:"not null"`
-    Content     datatypes.JSON `gorm:"type:jsonb"` // Simpan struktur Tiptap
-    CreatedBy   uuid.UUID      `gorm:"type:uuid;not null"`
-    UpdatedBy   uuid.UUID      `gorm:"type:uuid;not null"`
-    CreatedAt   time.Time
-    UpdatedAt   time.Time
+    ID          uuid.UUID      `gorm:"type:uuid;default:uuid_generate_v4();primaryKey" json:"id"`
+    WorkspaceID uuid.UUID      `gorm:"type:uuid;not null" json:"workspaceId"`
+    ParentID    *uuid.UUID     `gorm:"type:uuid" json:"parentId,omitempty"`
+    Title       string         `gorm:"not null" json:"title"`
+    Content     datatypes.JSON `gorm:"type:jsonb" json:"content"`
+    CreatedBy   uuid.UUID      `gorm:"type:uuid;not null" json:"createdBy"`
+    UpdatedBy   uuid.UUID      `gorm:"type:uuid;not null" json:"updatedBy"`
+    CreatedAt   time.Time      `json:"createdAt"`
+    UpdatedAt   time.Time      `json:"updatedAt"`
 
     // Relations
-    Workspace Workspace `gorm:"foreignKey:WorkspaceID"`
-    Parent    *Page     `gorm:"foreignKey:ParentID"`
-    Children  []Page    `gorm:"foreignKey:ParentID"`
-    Creator   User      `gorm:"foreignKey:CreatedBy"`
-    Updater   User      `gorm:"foreignKey:UpdatedBy"`
+    Workspace Workspace `gorm:"foreignKey:WorkspaceID" json:"workspace,omitempty"`
+    Parent    *Page     `gorm:"foreignKey:ParentID" json:"parent,omitempty"`
+    Children  []Page    `gorm:"foreignKey:ParentID" json:"children,omitempty"`
+    Creator   User      `gorm:"foreignKey:CreatedBy" json:"creator,omitempty"`
+    Updater   User      `gorm:"foreignKey:UpdatedBy" json:"updater,omitempty"`
 }

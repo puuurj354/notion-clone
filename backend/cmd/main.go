@@ -21,11 +21,11 @@ func main() {
 	{
 		// Auth routes
 		v1.POST("/auth/register", handler.RegisterUser)
-		v1.POST("/auth/login", handler.LoginUser)
-		v1.GET("/auth/me", handler.GetMe)
+		// v1.POST("/auth/login", handler.LoginUser)
+		// v1.GET("/auth/me", handler.GetMe)
 	
-		v1.GET("/workspaces", handler.GetWorkspaces)
-		v1.POST("/workspaces", handler.CreateWorkspace)
+		// v1.GET("/workspaces", handler.GetWorkspaces)
+		// v1.POST("/workspaces", handler.CreateWorkspace)
 	
 	}
 
