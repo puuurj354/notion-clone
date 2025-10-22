@@ -15,7 +15,7 @@ func TestRegisterUser(t *testing.T) {
 	r := gin.Default()
 	r.POST("/auth/register", handler.RegisterUser)
 
-	body := `{"username":"testuser","email":"test@example.com","password":"pass123"}`
+	body := `{"Name":"testUser","username":"testuser","email":"test@example.com","password":"pass123"}`
 	req, _ := http.NewRequest("POST", "/auth/register", bytes.NewBufferString(body))
 	req.Header.Set("Content-Type", "application/json")
 	w := httptest.NewRecorder()

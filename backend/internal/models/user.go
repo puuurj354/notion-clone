@@ -22,13 +22,3 @@ type User struct {
     CreatedPages     []Page            `gorm:"foreignKey:CreatedBy" json:"createdPages,omitempty"`
     UpdatedPages     []Page            `gorm:"foreignKey:UpdatedBy" json:"updatedPages,omitempty"`
 }
-
-type RegisterRequest struct {
-    Username string `json:"username" binding:"required,min=2,max=100"`
-    Password string `json:"password" binding:"required,min=6"`
-}
-
-type LoginRequest struct {
-    Username string `json:"username" binding:"required,min=2,max=100"`
-    Password string `json:"password" binding:"required"`
-}

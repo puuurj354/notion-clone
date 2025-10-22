@@ -1,9 +1,18 @@
 package repository
 
-import "notion-clone/internal/models"
+import (
+	"notion-clone/internal/dto"
+	"notion-clone/internal/models"
+)
 
-func CreateUser(user models.User) (*models.User, error) {
-		// Logic to save user to the database
-		// This is a placeholder, actual implementation will depend on the database being used
+func CreateUser(req dto.RegisterRequest) (*models.User, error) {
+	
+		user := models.User{
+			Name:         req.Name,
+			Username:     req.Username,
+			Email:        req.Email,
+			PasswordHash: req.Password, 
+		}
+
 		return &user, nil
 }
